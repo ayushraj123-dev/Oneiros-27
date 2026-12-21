@@ -1,0 +1,17 @@
+{
+  "name": "@oneiros/config",
+  "version": "0.1.0",
+  "private": true,
+  "files": [
+    "tsconfig.base.json",
+    "tsconfig.nextjs.json",
+    "eslint.base.mjs",
+    "eslint.nextjs.mjs"
+  ],
+  "exports": {
+    "./tsconfig.base.json": "./tsconfig.base.json",
+    "./tsconfig.nextjs.json": "./tsconfig.nextjs.json",
+    "./eslint.base.mjs": "./eslint.base.mjs",
+    "./eslint.nextjs.mjs": "./eslint.nextjs.mjs"
+  }
+}

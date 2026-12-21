@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+:root {
+  --sand: #fbf4e9;
+  --dune: #efe0c8;
+  --terracotta: #b8532a;
+  --rust: #8f391b;
+  --indigo: #1e2436;
+}
+
+body {
+  background-color: var(--sand);
+  color: var(--indigo);
+}

@@ -4,6 +4,7 @@ export {
   RegistrationModeBadges,
   TierBadge,
 } from './event-badges';
+export { EventDetailLoader } from './event-detail-loader';
 export { EventDetailView } from './event-detail-view';
 export { EventPriceDisplay } from './event-price-display';
 export { EventsDiscovery } from './events-discovery';

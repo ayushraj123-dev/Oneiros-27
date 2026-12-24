@@ -1,14 +1,115 @@
 @import "tailwindcss";
 
-:root {
-  --sand: #fbf4e9;
-  --dune: #efe0c8;
-  --terracotta: #b8532a;
-  --rust: #8f391b;
-  --indigo: #1e2436;
+@theme {
+  /* Desert-night palette — sampled from the CA reference mood, not copied */
+  --color-night: #140c07;
+  --color-night-soft: #201409;
+  --color-cream: #f0e7d6;
+  --color-cream-dim: #cfc0a8;
+  --color-ember: #e0662e;
+  --color-terracotta: #b8532a;
+  --color-rust: #8f391b;
+  --color-plum: #6d3f5f;
+  --color-rose: #e786c0;
+  --color-oasis: #8fb4d1;
+  --color-star: #f7f2e6;
+
+  /* Type voices: poster / serif accent / mono labels / readable body */
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-anton), Impact, "Arial Narrow", sans-serif;
+  --font-serif: var(--font-fraunces), Georgia, serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, monospace;
+
+  /* Motion vocabulary */
+  --animate-drift: drift 16s ease-in-out infinite alternate;
+  --animate-twinkle: twinkle 6s ease-in-out infinite;
+  --animate-rise: rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @keyframes drift {
+    from { transform: translateY(0); }
+    to { transform: translateY(-18px); }
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.55; }
+    50% { opacity: 0.95; }
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
 }
 
-body {
-  background-color: var(--sand);
-  color: var(--indigo);
+/* --- Desert backdrop utilities (deterministic: no Math.random → no hydration mismatch) --- */
+@utility backdrop-stars {
+  background-image:
+    radial-gradient(1px 1px at 25px 35px, var(--color-star) 50%, transparent 51%),
+    radial-gradient(1px 1px at 120px 90px, var(--color-cream-dim) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 210px 160px, var(--color-star) 50%, transparent 51%),
+    radial-gradient(1px 1px at 320px 60px, var(--color-rose) 50%, transparent 51%);
+  background-size: 340px 240px, 420px 300px, 520px 380px, 640px 420px;
+}
+
+@utility backdrop-sun {
+  background: radial-gradient(circle at 35% 30%, #f2913f 0%, var(--color-ember) 45%, var(--color-rust) 78%);
+  box-shadow: 0 0 120px 40px color-mix(in srgb, var(--color-ember) 35%, transparent);
+}
+
+@utility backdrop-halftone {
+  background-image:
+    radial-gradient(2px 2px at 8px 8px, var(--color-ember) 50%, transparent 51%),
+    radial-gradient(2px 2px at 22px 16px, var(--color-rose) 50%, transparent 51%),
+    radial-gradient(2px 2px at 36px 10px, var(--color-oasis) 50%, transparent 51%),
+    radial-gradient(2px 2px at 50px 20px, var(--color-cream) 50%, transparent 51%);
+  background-size: 56px 28px;
+  mask-image: linear-gradient(to top, black 5%, transparent 95%);
+}
+
+@utility grain-overlay {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+  opacity: 0.35;
+}
+
+@utility glass-panel {
+  background: color-mix(in srgb, var(--color-cream) 7%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-cream) 18%, transparent);
+  backdrop-filter: blur(14px);
+}
+
+@utility poster-shadow {
+  text-shadow: 0.045em 0.045em 0 var(--color-rose), 0.09em 0.09em 0 var(--color-ember);
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { @apply bg-night font-sans text-cream; }
+  ::selection { @apply bg-ember text-night; }
+  :focus-visible { outline: 2px solid var(--color-ember); outline-offset: 2px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@utility link-underline {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 100%;
+    bottom: -0.35rem;
+    height: 2px;
+    background: var(--color-ember);
+    transition: right 0.25s ease;
+  }
+  &:hover::after,
+  &:focus-visible::after {
+    right: 0;
+  }
 }

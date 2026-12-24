@@ -5,31 +5,52 @@ import Link from 'next/link';
 
 export default function HomePage() {
   const { audience } = useAudience();
+  const isOuthouse = audience === 'outhouse';
+
+  const cards = [
+    {
+      index: '01',
+      title: 'Major & Minor Events',
+      body: 'Flagship pronites plus Technical, Cultural, and Other events with solo & team flows.',
+    },
+    {
+      index: '02',
+      title: isOuthouse ? 'Accommodation & Gatepass' : 'Teammate Linking',
+      body: isOuthouse
+        ? 'Per-day stay booking, ID upload, room assignment, Wi-Fi login & gatepass download.'
+        : 'Add teammates by name & Outlook email; rosters lock automatically after payment.',
+    },
+    {
+      index: '03',
+      title: 'Payments',
+      body: 'CCAvenue gateway with static UPI QR (12-digit UTR + screenshot) fallback verification.',
+    },
+  ];
 
   return (
-    <section className="space-y-8">
-      <div className="rounded-3xl border border-[#b8532a]/20 bg-gradient-to-br from-[#efe0c8] to-[#fbf4e9] p-10">
-        <p className="text-xs font-semibold uppercase tracking-widest text-[#8f391b]">
-          Desert Festival Theme · {audience === 'in_house' ? 'In-House (MUJ)' : 'Outhouse (External)'}
+    <section className="space-y-14">
+      <div className="animate-rise space-y-6 pt-6 text-center sm:pt-10">
+        <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.3em] text-cream/70">
+          {isOuthouse ? 'Outhouse (External)' : 'In-House (MUJ)'}
         </p>
-        <h1 className="mt-3 text-4xl font-bold tracking-tight sm:text-5xl">
+        <h1 className="font-display poster-shadow text-6xl uppercase leading-none text-cream sm:text-8xl">
           Oneiros 2027
         </h1>
-        <p className="mt-4 max-w-2xl text-base text-[#1e2436]/80">
-          {audience === 'in_house'
-            ? 'Viewing MUJ student pricing, Outlook email verification, and internal campus routes.'
-            : 'Viewing external participant pricing, accommodation booking, CA referral checkout, and visitor entry gates.'}
+        <p className="mx-auto max-w-2xl text-base text-cream/80 sm:text-lg">
+          {isOuthouse
+            ? 'Viewing external participant pricing, accommodation booking, CA referral checkout, and visitor entry gates.'
+            : 'Viewing MUJ student pricing, Outlook email verification, and internal campus routes.'}
         </p>
-        <div className="mt-6 flex flex-wrap gap-3">
+        <div className="flex flex-wrap justify-center gap-3 pt-2">
           <Link
             href="/events"
-            className="rounded-full bg-[#b8532a] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#8f391b]"
+            className="rounded-full bg-ember px-6 py-3 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-night transition hover:-translate-y-0.5 hover:bg-cream"
           >
             Browse Events
           </Link>
           <Link
             href="/map"
-            className="rounded-full border border-[#b8532a]/40 px-5 py-2.5 text-sm font-medium text-[#8f391b] hover:bg-[#efe0c8]"
+            className="rounded-full border border-cream/40 px-6 py-3 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-cream transition hover:-translate-y-0.5 hover:border-ember hover:text-ember"
           >
             Open Campus Map
           </Link>
@@ -37,28 +58,17 @@ export default function HomePage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-[#b8532a]/15 bg-white/70 p-6">
-          <h2 className="font-semibold">Major &amp; Minor Events</h2>
-          <p className="mt-2 text-sm text-[#1e2436]/75">
-            Flagship pronites plus Technical, Cultural, and Other events with solo &amp; team flows.
-          </p>
-        </div>
-        <div className="rounded-2xl border border-[#b8532a]/15 bg-white/70 p-6">
-          <h2 className="font-semibold">
-            {audience === 'outhouse' ? 'Accommodation & Gatepass' : 'Teammate Linking'}
-          </h2>
-          <p className="mt-2 text-sm text-[#1e2436]/75">
-            {audience === 'outhouse'
-              ? 'Per-day stay booking, ID upload, room assignment, Wi-Fi login & gatepass download.'
-              : 'Add teammates by name & Outlook email; rosters lock automatically after payment.'}
-          </p>
-        </div>
-        <div className="rounded-2xl border border-[#b8532a]/15 bg-white/70 p-6">
-          <h2 className="font-semibold">Payments</h2>
-          <p className="mt-2 text-sm text-[#1e2436]/75">
-            CCAvenue gateway with static UPI QR (12-digit UTR + screenshot) fallback verification.
-          </p>
-        </div>
+        {cards.map((card, i) => (
+          <article
+            key={card.index}
+            className="glass-panel animate-rise rounded-2xl p-6 transition duration-300 hover:-translate-y-1 hover:border-ember/60"
+            style={{ animationDelay: `${120 + i * 90}ms` }}
+          >
+            <p className="font-mono text-xs font-semibold tracking-[0.3em] text-ember">{card.index}</p>
+            <h2 className="mt-3 font-serif text-lg font-semibold text-cream">{card.title}</h2>
+            <p className="mt-2 text-sm leading-relaxed text-cream/70">{card.body}</p>
+          </article>
+        ))}
       </div>
     </section>
   );

@@ -1,125 +1,42 @@
-import type { EventQuery, EventSummary } from '@oneiros/shared';
+import type {
+  EventCoordinator,
+  EventDetail,
+  EventListResponse,
+  EventQuery,
+  EventSummary,
+} from '@oneiros/shared';
+import { ApiError, apiFetch } from './api';
 
-/**
- * Matches the `coordinators` JSONB column in `packages/db/src/schema.ts`.
- */
-export interface EventCoordinator {
-  name: string;
-  phone?: string;
-  email?: string;
-}
-
-/**
- * Full event record extending the shared `EventSummary` contract with the
- * remaining columns present on the `events` table in `packages/db/src/schema.ts`.
- */
-export interface EventDetail extends EventSummary {
-  description: string | null;
-  capacity: number | null;
-  registeredCount: number;
-  externalTicketUrl: string | null;
-  coordinators: EventCoordinator[];
-  endsAt: string | null;
-}
+export type { EventCoordinator, EventDetail, EventSummary };
 
 export interface EventFilters extends EventQuery {
   search?: string;
 }
 
-/**
- * Explicit marker for the current UI-first data source.
- *
- * Replace the body of `getEvents` and `getEventBySlug` with calls to
- * `apiFetch(eventsEndpoint(audience))` once `apps/api` serves published
- * events from Postgres.
- */
-export const EVENTS_DATA_SOURCE = 'fixture' as const;
+export const EVENTS_DATA_SOURCE = 'api' as const;
 
-/**
- * Deterministic temporary fixtures mirroring the exact seeded events in
- * `packages/db/src/seed.ts`. Missing optional fields (schedule, rulebook,
- * banner, coordinators) are intentionally left null/empty rather than invented.
- */
-const SEEDED_EVENT_FIXTURES: readonly EventDetail[] = [
-  {
-    id: '00000000-0000-4000-8000-000000000001',
-    slug: 'dune-hackathon',
-    title: 'Dune Hackathon',
-    description: '24-hour flagship product & engineering sprint.',
-    tier: 'major',
-    category: 'technical',
-    registrationType: 'flat_fee_team',
-    feeInHousePaise: 20000,
-    feeOuthousePaise: 50000,
-    minTeamSize: 2,
-    maxTeamSize: 4,
-    capacity: null,
-    registeredCount: 0,
-    prizePool: 'INR 1,00,000',
-    venueName: 'Old Mess Lawn',
-    mapPinId: null,
-    rulebookUrl: null,
-    bannerUrl: null,
-    externalTicketUrl: null,
-    coordinators: [],
-    startsAt: null,
-    endsAt: null,
-  },
-  {
-    id: '00000000-0000-4000-8000-000000000002',
-    slug: 'desert-symphony',
-    title: 'Desert Symphony',
-    description: 'Battle of the bands under the Jaipur sky.',
-    tier: 'major',
-    category: 'cultural',
-    registrationType: 'per_user_team',
-    feeInHousePaise: 15000,
-    feeOuthousePaise: 30000,
-    minTeamSize: 3,
-    maxTeamSize: 8,
-    capacity: null,
-    registeredCount: 0,
-    prizePool: 'INR 75,000',
-    venueName: 'Main Stage — Desert Arena',
-    mapPinId: null,
-    rulebookUrl: null,
-    bannerUrl: null,
-    externalTicketUrl: null,
-    coordinators: [],
-    startsAt: null,
-    endsAt: null,
-  },
-  {
-    id: '00000000-0000-4000-8000-000000000003',
-    slug: 'mirage-debate',
-    title: 'Mirage Parliamentary Debate',
-    description: 'Solo exhibition debate open to all attendees.',
-    tier: 'minor',
-    category: 'other',
-    registrationType: 'free_solo',
-    feeInHousePaise: 0,
-    feeOuthousePaise: 0,
-    minTeamSize: 1,
-    maxTeamSize: 1,
-    capacity: null,
-    registeredCount: 0,
-    prizePool: 'INR 15,000',
-    venueName: 'AB1 Auditorium',
-    mapPinId: null,
-    rulebookUrl: null,
-    bannerUrl: null,
-    externalTicketUrl: null,
-    coordinators: [],
-    startsAt: null,
-    endsAt: null,
-  },
-];
+export function buildEventsQueryPath(filters: EventQuery = {}): string {
+  const params = new URLSearchParams();
 
-export function isEventFree(event: Pick<EventSummary, 'registrationType'>): boolean {
+  if (filters.tier) params.set('tier', filters.tier);
+  if (filters.category) params.set('category', filters.category);
+  if (filters.pricing) params.set('pricing', filters.pricing);
+  if (filters.mode) params.set('mode', filters.mode);
+  if (filters.audience) params.set('audience', filters.audience);
+
+  const query = params.toString();
+  return query ? `/events?${query}` : '/events';
+}
+
+export function isEventFree(
+  event: Pick<EventSummary, 'registrationType'>,
+): boolean {
   return event.registrationType === 'free_solo';
 }
 
-export function isEventTeam(event: Pick<EventSummary, 'registrationType'>): boolean {
+export function isEventTeam(
+  event: Pick<EventSummary, 'registrationType'>,
+): boolean {
   return (
     event.registrationType === 'flat_fee_team' ||
     event.registrationType === 'per_user_team'
@@ -128,12 +45,12 @@ export function isEventTeam(event: Pick<EventSummary, 'registrationType'>): bool
 
 /**
  * Applies category, tier, pricing, mode, and search filters to a list of events.
- * Pure helper shared between the temporary adapter and interactive client UI.
+ * Pure helper used for instant client-side search & filtering once loaded.
  */
 export function filterEvents(
-  events: readonly EventDetail[],
+  events: readonly EventSummary[],
   filters: EventFilters = {},
-): EventDetail[] {
+): EventSummary[] {
   const query = filters.search?.trim().toLowerCase() ?? '';
 
   return events.filter((event) => {
@@ -164,15 +81,31 @@ export function filterEvents(
   });
 }
 
-export async function getEvents(filters?: EventFilters): Promise<EventDetail[]> {
-  return filterEvents(SEEDED_EVENT_FIXTURES, filters);
+export async function getEvents(
+  filters: EventQuery = {},
+  signal?: AbortSignal,
+): Promise<EventSummary[]> {
+  const path = buildEventsQueryPath(filters);
+  const response = await apiFetch<EventListResponse>(path, { signal });
+  return response.items;
 }
 
-export async function getEventBySlug(slug: string): Promise<EventDetail | null> {
+export async function getEventBySlug(
+  slug: string,
+  signal?: AbortSignal,
+): Promise<EventDetail | null> {
   const normalized = slug.trim().toLowerCase();
-  return SEEDED_EVENT_FIXTURES.find((event) => event.slug === normalized) ?? null;
-}
+  if (!normalized) return null;
 
-export async function getAllEventSlugs(): Promise<string[]> {
-  return SEEDED_EVENT_FIXTURES.map((event) => event.slug);
+  try {
+    return await apiFetch<EventDetail>(
+      `/events/${encodeURIComponent(normalized)}`,
+      { signal },
+    );
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 404) {
+      return null;
+    }
+    throw err;
+  }
 }

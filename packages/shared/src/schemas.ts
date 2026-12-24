@@ -45,10 +45,18 @@ export const EventQuerySchema = z.object({
 });
 export type EventQuery = z.infer<typeof EventQuerySchema>;
 
+export const EventCoordinatorSchema = z.object({
+  name: z.string(),
+  phone: z.string().optional(),
+  email: z.string().optional(),
+});
+export type EventCoordinator = z.infer<typeof EventCoordinatorSchema>;
+
 export const EventSummarySchema = z.object({
   id: z.string().uuid(),
   slug: z.string(),
   title: z.string(),
+  description: z.string().nullable(),
   tier: EventTierSchema,
   category: EventCategorySchema,
   registrationType: RegistrationTypeSchema,
@@ -64,6 +72,21 @@ export const EventSummarySchema = z.object({
   startsAt: z.string().nullable(),
 });
 export type EventSummary = z.infer<typeof EventSummarySchema>;
+
+export const EventDetailSchema = EventSummarySchema.extend({
+  capacity: z.number().int().nonnegative().nullable(),
+  registeredCount: z.number().int().nonnegative(),
+  externalTicketUrl: z.string().nullable(),
+  coordinators: z.array(EventCoordinatorSchema),
+  endsAt: z.string().nullable(),
+});
+export type EventDetail = z.infer<typeof EventDetailSchema>;
+
+export const EventListResponseSchema = z.object({
+  items: z.array(EventSummarySchema),
+  filters: EventQuerySchema,
+});
+export type EventListResponse = z.infer<typeof EventListResponseSchema>;
 
 export const MapPinSchema = z.object({
   id: z.string().uuid(),

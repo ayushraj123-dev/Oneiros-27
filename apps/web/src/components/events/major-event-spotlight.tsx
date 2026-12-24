@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import type { EventDetail } from '@/lib/events-adapter';
+import type { EventSummary } from '@/lib/events-adapter';
 import { EventArtwork } from './event-artwork';
 import {
   CategoryBadge,
@@ -12,13 +12,13 @@ import { EventPriceDisplay } from './event-price-display';
 import { formatEventSchedule, formatTeamSizeCompact } from './event-utils';
 
 interface MajorEventSpotlightProps {
-  event: EventDetail;
+  event: EventSummary;
   index: number;
 }
 
 export function MajorEventSpotlight({ event, index }: MajorEventSpotlightProps) {
   const isReversed = index % 2 === 1;
-  const schedule = formatEventSchedule(event.startsAt, event.endsAt);
+  const schedule = formatEventSchedule(event.startsAt);
 
   return (
     <article className="group relative overflow-hidden rounded-3xl border border-[#b8532a]/25 bg-[#fffaf2] shadow-[0_18px_48px_-28px_rgba(143,57,27,0.35)] transition duration-300 hover:-translate-y-0.5 hover:border-[#b8532a]/45 hover:shadow-[0_24px_60px_-28px_rgba(143,57,27,0.45)]">

@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import type { EventDetail } from '@/lib/events-adapter';
+import type { EventSummary } from '@/lib/events-adapter';
 import { EventArtwork } from './event-artwork';
 import {
   CategoryBadge,
@@ -12,7 +12,7 @@ import { EventPriceDisplay } from './event-price-display';
 import { formatTeamSizeCompact } from './event-utils';
 
 interface MinorEventCardProps {
-  event: EventDetail;
+  event: EventSummary;
 }
 
 export function MinorEventCard({ event }: MinorEventCardProps) {

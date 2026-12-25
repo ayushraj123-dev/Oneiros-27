@@ -3,6 +3,18 @@ import type { AudienceType } from '@oneiros/shared';
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/v1';
 
+export class ApiError extends Error {
+  readonly status: number;
+  readonly path: string;
+
+  constructor(status: number, path: string, message?: string) {
+    super(message ?? `API request failed (${status}): ${path}`);
+    this.name = 'ApiError';
+    this.status = status;
+    this.path = path;
+  }
+}
+
 export async function apiFetch<T>(
   path: string,
   options?: RequestInit,
@@ -17,7 +29,7 @@ export async function apiFetch<T>(
   });
 
   if (!res.ok) {
-    throw new Error(`API request failed (${res.status}): ${path}`);
+    throw new ApiError(res.status, path);
   }
 
   return (await res.json()) as T;

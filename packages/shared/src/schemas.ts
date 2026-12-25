@@ -22,6 +22,67 @@ export const CreateRegistrationSchema = z.object({
 });
 export type CreateRegistrationInput = z.infer<typeof CreateRegistrationSchema>;
 
+export const UpdateRegistrationTeamSchema = z.object({
+  teamName: z.string().trim().min(1).max(100).nullable().optional(),
+  teammates: z.array(TeammateInputSchema).max(25),
+});
+export type UpdateRegistrationTeamInput = z.infer<
+  typeof UpdateRegistrationTeamSchema
+>;
+
+export const RegistrationStatusSchema = z.enum([
+  'confirmed',
+  'pending_payment',
+]);
+export type RegistrationStatus = z.infer<typeof RegistrationStatusSchema>;
+
+export const RegistrationMemberSchema = z.object({
+  id: z.string().uuid(),
+  userId: z.string().uuid().nullable(),
+  name: z.string(),
+  email: z.string(),
+  isLeader: z.boolean(),
+  isLinked: z.boolean(),
+  isCurrentUser: z.boolean(),
+});
+export type RegistrationMember = z.infer<typeof RegistrationMemberSchema>;
+
+export const RegistrationEventSummarySchema = z.object({
+  id: z.string().uuid(),
+  slug: z.string(),
+  title: z.string(),
+  tier: EventTierSchema,
+  category: EventCategorySchema,
+  registrationType: RegistrationTypeSchema,
+  venueName: z.string().nullable(),
+  prizePool: z.string().nullable(),
+  minTeamSize: z.number().int().positive(),
+  maxTeamSize: z.number().int().positive(),
+  bannerUrl: z.string().nullable(),
+  startsAt: z.string().nullable(),
+  endsAt: z.string().nullable(),
+});
+export type RegistrationEventSummary = z.infer<
+  typeof RegistrationEventSummarySchema
+>;
+
+export const RegistrationRecordSchema = z.object({
+  id: z.string().uuid(),
+  eventId: z.string().uuid(),
+  leaderId: z.string().uuid(),
+  isLeader: z.boolean(),
+  teamName: z.string().nullable(),
+  amountPaise: z.number().int().nonnegative(),
+  paymentId: z.string().uuid().nullable(),
+  isLocked: z.boolean(),
+  isConfirmed: z.boolean(),
+  status: RegistrationStatusSchema,
+  createdAt: z.string(),
+  event: RegistrationEventSummarySchema,
+  members: z.array(RegistrationMemberSchema),
+});
+export type RegistrationRecord = z.infer<typeof RegistrationRecordSchema>;
+
 export const CreateAccommodationSchema = z.object({
   dates: z.array(z.string().regex(/^\d{4}-\d{2}-\d{2}$/)).min(1).max(10),
   eta: z.string().datetime(),

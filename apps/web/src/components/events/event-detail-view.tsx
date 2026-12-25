@@ -392,12 +392,33 @@ export function EventDetailView({ event }: EventDetailViewProps) {
               </div>
             )}
 
-            {/* Honest registration status (no fake registration flow) */}
+            {/* Honest registration CTA & status (no fake registration flow) */}
             {!event.externalTicketUrl && (
-              <p className="rounded-2xl border border-[#b8532a]/15 bg-[#efe0c8]/40 px-4 py-3 text-center text-xs leading-relaxed text-[#1e2436]/75">
-                Online registration will open once the live registration service
-                is enabled.
-              </p>
+              <div className="space-y-3">
+                <Link
+                  href={`/events/${event.slug}/register`}
+                  className="flex w-full items-center justify-center gap-2 rounded-full bg-[#b8532a] px-5 py-3 text-sm font-medium text-white transition hover:bg-[#8f391b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8f391b]"
+                >
+                  <span>Registration Preview</span>
+                  <svg
+                    className="h-4 w-4"
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M4 10h12" />
+                    <path d="M11 5l5 5-5 5" />
+                  </svg>
+                </Link>
+                <p className="rounded-2xl border border-[#b8532a]/15 bg-[#efe0c8]/40 px-4 py-3 text-center text-xs leading-relaxed text-[#1e2436]/75">
+                  Online registration will open once official authentication and
+                  payment integration are enabled.
+                </p>
+              </div>
             )}
           </div>
         </aside>

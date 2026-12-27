@@ -55,6 +55,9 @@ oneiros-27/
 - `npm run typecheck` — typecheck every workspace
 - `npm run dev:worker` — run the background BullMQ worker in watch mode
 - `npm run db:generate` / `npm run db:migrate` / `npm run db:seed` / `npm run db:studio` — Drizzle tools
+- `npm run db:preflight:payments --workspace=@oneiros/db` — read-only preflight for duplicate `registrations.payment_id` values before applying migration `0002`
+
+For the full registration lifecycle, `PaymentsModule` contract, Supabase TLS/RLS setup, and migration workflow, see [docs/registration-lifecycle.md](docs/registration-lifecycle.md).
 
 ## Deployment Notes
 

@@ -1,0 +1,2 @@
+# Preserve deployed Drizzle SQL migrations byte-for-byte across platforms
+packages/db/drizzle/*.sql -text

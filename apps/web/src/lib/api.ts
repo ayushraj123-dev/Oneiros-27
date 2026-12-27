@@ -6,12 +6,31 @@ const API_BASE =
 export class ApiError extends Error {
   readonly status: number;
   readonly path: string;
+  readonly detail?: string;
 
-  constructor(status: number, path: string, message?: string) {
-    super(message ?? `API request failed (${status}): ${path}`);
+  constructor(status: number, path: string, detail?: string) {
+    super(detail ?? `API request failed (${status}): ${path}`);
     this.name = 'ApiError';
     this.status = status;
     this.path = path;
+    this.detail = detail;
+  }
+}
+
+async function extractErrorDetail(res: Response): Promise<string | undefined> {
+  try {
+    const contentType = res.headers.get('content-type') ?? '';
+    if (!contentType.includes('application/json')) return undefined;
+    const body = (await res.json()) as { message?: unknown };
+    if (typeof body.message === 'string' && body.message.trim().length > 0) {
+      return body.message.trim();
+    }
+    if (Array.isArray(body.message) && typeof body.message[0] === 'string') {
+      return body.message[0];
+    }
+    return undefined;
+  } catch {
+    return undefined;
   }
 }
 
@@ -29,7 +48,8 @@ export async function apiFetch<T>(
   });
 
   if (!res.ok) {
-    throw new ApiError(res.status, path);
+    const detail = await extractErrorDetail(res);
+    throw new ApiError(res.status, path, detail);
   }
 
   return (await res.json()) as T;

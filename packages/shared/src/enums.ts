@@ -26,6 +26,23 @@ export const RegistrationTypeSchema = z.enum([
 ]);
 export type RegistrationType = z.infer<typeof RegistrationTypeSchema>;
 
+export const TeamStatusSchema = z.enum([
+  'pending_payment',
+  'forming',
+  'complete',
+  'cancelled',
+]);
+export type TeamStatus = z.infer<typeof TeamStatusSchema>;
+
+export const InvitationStatusSchema = z.enum([
+  'pending',
+  'accepted',
+  'rejected',
+  'revoked',
+  'expired',
+]);
+export type InvitationStatus = z.infer<typeof InvitationStatusSchema>;
+
 export const PaymentMethodSchema = z.enum(['ccavenue', 'upi_manual']);
 export type PaymentMethod = z.infer<typeof PaymentMethodSchema>;
 

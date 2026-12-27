@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   ParseUUIDPipe,
@@ -10,8 +11,11 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import {
+  CreateInvitationSchema,
   CreateRegistrationSchema,
   UpdateRegistrationTeamSchema,
+  type CreateInvitationResponse,
+  type InvitationSummary,
   type RegistrationRecord,
 } from '@oneiros/shared';
 import { createZodDto } from 'nestjs-zod';
@@ -23,12 +27,13 @@ class CreateRegistrationDto extends createZodDto(CreateRegistrationSchema) {}
 class UpdateRegistrationTeamDto extends createZodDto(
   UpdateRegistrationTeamSchema,
 ) {}
+class CreateInvitationDto extends createZodDto(CreateInvitationSchema) {}
 
 interface AuthenticatedRequest {
   user?: RequestUser;
 }
 
-function requireRequestUser(req: AuthenticatedRequest): RequestUser {
+export function requireRequestUser(req: AuthenticatedRequest): RequestUser {
   const user = req.user;
   if (!user || !user.id || !user.email || !user.audienceType) {
     throw new UnauthorizedException('Authentication required');
@@ -36,16 +41,6 @@ function requireRequestUser(req: AuthenticatedRequest): RequestUser {
   return user;
 }
 
-/**
- * Participant registration endpoints.
- *
- * Fail-closed security:
- * - `@Roles(...)` triggers the global `RolesGuard`, rejecting any request
- *   without an authenticated `request.user`.
- * - `requireRequestUser(req)` enforces actor identity comes strictly from
- *   the authenticated request context, never from the request body.
- * - `AuthModule` is responsible for populating `request.user` once implemented.
- */
 @Controller('registrations')
 @Roles('participant')
 export class RegistrationsController {
@@ -85,6 +80,43 @@ export class RegistrationsController {
       requireRequestUser(req),
       id,
       body,
+    );
+  }
+
+  @Post(':id/invitations')
+  createInvitation(
+    @Req() req: AuthenticatedRequest,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: CreateInvitationDto,
+  ): Promise<CreateInvitationResponse> {
+    return this.registrationsService.createInvitation(
+      requireRequestUser(req),
+      id,
+      body,
+    );
+  }
+
+  @Get(':id/invitations')
+  listInvitations(
+    @Req() req: AuthenticatedRequest,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<InvitationSummary[]> {
+    return this.registrationsService.listInvitations(
+      requireRequestUser(req),
+      id,
+    );
+  }
+
+  @Delete(':id/invitations/:inviteId')
+  revokeInvitation(
+    @Req() req: AuthenticatedRequest,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('inviteId', ParseUUIDPipe) inviteId: string,
+  ): Promise<InvitationSummary> {
+    return this.registrationsService.revokeInvitation(
+      requireRequestUser(req),
+      id,
+      inviteId,
     );
   }
 }

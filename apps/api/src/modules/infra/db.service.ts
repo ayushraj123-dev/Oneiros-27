@@ -10,7 +10,8 @@ export class DbService implements OnModuleDestroy {
 
   constructor(@Inject(ConfigService) config: ConfigService) {
     const connectionString = config.getOrThrow<string>('DATABASE_URL');
-    const created = createDb(connectionString);
+    const caCertPath = config.get<string>('SUPABASE_CA_CERT_PATH');
+    const created = createDb(connectionString, { caCertPath });
     this.db = created.db;
     this.pool = created.pool;
   }

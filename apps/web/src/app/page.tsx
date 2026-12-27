@@ -18,12 +18,12 @@ export default function HomePage() {
       title: isOuthouse ? 'Accommodation & Gatepass' : 'Teammate Linking',
       body: isOuthouse
         ? 'Per-day stay booking, ID upload, room assignment, Wi-Fi login & gatepass download.'
-        : 'Add teammates by name & Outlook email; rosters lock automatically after payment.',
+        : 'Leader pays for intended team size, then sends single-use email invitations to fill seats.',
     },
     {
       index: '03',
       title: 'Payments',
-      body: 'CCAvenue gateway with static UPI QR (12-digit UTR + screenshot) fallback verification.',
+      body: 'Planned CCAvenue gateway and manual UPI QR verification (integration pending).',
     },
   ];
 

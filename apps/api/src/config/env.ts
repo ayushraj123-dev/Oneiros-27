@@ -26,6 +26,7 @@ export const EnvSchema = z
     // PostgreSQL
     DATABASE_URL: z.string().min(1),
     DATABASE_DIRECT_URL: optionalString,
+    SUPABASE_CA_CERT_PATH: optionalString,
     PG_POOL_MAX: z.coerce.number().int().positive().default(15),
 
     // Redis

@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "registrations_payment_id_unique_idx" ON "registrations" USING btree ("payment_id") WHERE "registrations"."payment_id" IS NOT NULL;

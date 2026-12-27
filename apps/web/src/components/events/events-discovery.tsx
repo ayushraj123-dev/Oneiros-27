@@ -312,19 +312,19 @@ export function EventsDiscovery() {
                   aria-labelledby="major-events-heading"
                   className="space-y-6"
                 >
-                  <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#b8532a]/20 pb-3">
+                  <div className="flex flex-wrap items-end justify-between gap-3 border-b border-cream/20 pb-3">
                     <div>
-                      <p className="text-[11px] font-semibold tracking-[0.18em] uppercase text-[#8f391b]">
+                      <p className="text-[11px] font-semibold tracking-[0.18em] uppercase text-ember">
                         Flagship Lineup
                       </p>
                       <h2
                         id="major-events-heading"
-                        className="mt-1 font-serif text-3xl font-semibold tracking-tight text-[#1e2436]"
+                        className="mt-1 font-serif text-3xl font-semibold tracking-tight text-cream"
                       >
                         Major Events
                       </h2>
                     </div>
-                    <span className="text-xs font-medium tabular-nums text-[#1e2436]/65">
+                    <span className="text-xs font-medium tabular-nums text-cream/75">
                       {majorEvents.length}{' '}
                       {majorEvents.length === 1 ? 'spotlight' : 'spotlights'}
                     </span>
@@ -347,19 +347,19 @@ export function EventsDiscovery() {
                   aria-labelledby="minor-events-heading"
                   className="space-y-6"
                 >
-                  <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#b8532a]/20 pb-3">
+                  <div className="flex flex-wrap items-end justify-between gap-3 border-b border-cream/20 pb-3">
                     <div>
-                      <p className="text-[11px] font-semibold tracking-[0.18em] uppercase text-[#8f391b]">
+                      <p className="text-[11px] font-semibold tracking-[0.18em] uppercase text-ember">
                         Festival Discoveries
                       </p>
                       <h2
                         id="minor-events-heading"
-                        className="mt-1 font-serif text-3xl font-semibold tracking-tight text-[#1e2436]"
+                        className="mt-1 font-serif text-3xl font-semibold tracking-tight text-cream"
                       >
                         Minor Events
                       </h2>
                     </div>
-                    <span className="text-xs font-medium tabular-nums text-[#1e2436]/65">
+                    <span className="text-xs font-medium tabular-nums text-cream/75">
                       {minorEvents.length}{' '}
                       {minorEvents.length === 1 ? 'event' : 'events'}
                     </span>

@@ -3,9 +3,11 @@ import {
   AudienceTypeSchema,
   EventCategorySchema,
   EventTierSchema,
+  InvitationStatusSchema,
   MapLayerSchema,
   PaymentMethodSchema,
   RegistrationTypeSchema,
+  TeamStatusSchema,
 } from './enums';
 
 export const TeammateInputSchema = z.object({
@@ -17,14 +19,14 @@ export type TeammateInput = z.infer<typeof TeammateInputSchema>;
 export const CreateRegistrationSchema = z.object({
   eventId: z.string().uuid(),
   teamName: z.string().trim().min(1).max(100).optional(),
-  teammates: z.array(TeammateInputSchema).max(25).default([]),
+  intendedTeamSize: z.number().int().positive().max(26).default(1),
   caReferralCode: z.string().trim().toUpperCase().max(32).optional(),
 });
 export type CreateRegistrationInput = z.infer<typeof CreateRegistrationSchema>;
 
 export const UpdateRegistrationTeamSchema = z.object({
   teamName: z.string().trim().min(1).max(100).nullable().optional(),
-  teammates: z.array(TeammateInputSchema).max(25),
+  intendedTeamSize: z.number().int().positive().max(26).optional(),
 });
 export type UpdateRegistrationTeamInput = z.infer<
   typeof UpdateRegistrationTeamSchema
@@ -38,7 +40,6 @@ export type RegistrationStatus = z.infer<typeof RegistrationStatusSchema>;
 
 export const RegistrationMemberSchema = z.object({
   id: z.string().uuid(),
-  userId: z.string().uuid().nullable(),
   name: z.string(),
   email: z.string(),
   isLeader: z.boolean(),
@@ -47,6 +48,13 @@ export const RegistrationMemberSchema = z.object({
 });
 export type RegistrationMember = z.infer<typeof RegistrationMemberSchema>;
 
+export const SeatSummarySchema = z.object({
+  intendedTeamSize: z.number().int().positive(),
+  paidSeatCount: z.number().int().nonnegative().nullable(),
+  filledSeatCount: z.number().int().nonnegative(),
+});
+export type SeatSummary = z.infer<typeof SeatSummarySchema>;
+
 export const RegistrationEventSummarySchema = z.object({
   id: z.string().uuid(),
   slug: z.string(),
@@ -54,6 +62,7 @@ export const RegistrationEventSummarySchema = z.object({
   tier: EventTierSchema,
   category: EventCategorySchema,
   registrationType: RegistrationTypeSchema,
+  allowMixedTeams: z.boolean(),
   venueName: z.string().nullable(),
   prizePool: z.string().nullable(),
   minTeamSize: z.number().int().positive(),
@@ -70,8 +79,13 @@ export const RegistrationRecordSchema = z.object({
   id: z.string().uuid(),
   eventId: z.string().uuid(),
   leaderId: z.string().uuid(),
+  audienceType: AudienceTypeSchema,
   isLeader: z.boolean(),
   teamName: z.string().nullable(),
+  intendedTeamSize: z.number().int().positive(),
+  paidSeatCount: z.number().int().nonnegative().nullable(),
+  filledSeatCount: z.number().int().nonnegative(),
+  teamStatus: TeamStatusSchema,
   amountPaise: z.number().int().nonnegative(),
   paymentId: z.string().uuid().nullable(),
   isLocked: z.boolean(),
@@ -82,6 +96,65 @@ export const RegistrationRecordSchema = z.object({
   members: z.array(RegistrationMemberSchema),
 });
 export type RegistrationRecord = z.infer<typeof RegistrationRecordSchema>;
+
+export const CreateInvitationSchema = z.object({
+  invitedEmail: z.string().trim().toLowerCase().email(),
+});
+export type CreateInvitationInput = z.infer<typeof CreateInvitationSchema>;
+
+export const InvitationSummarySchema = z.object({
+  id: z.string().uuid(),
+  registrationId: z.string().uuid(),
+  eventId: z.string().uuid(),
+  invitedEmail: z.string(),
+  status: InvitationStatusSchema,
+  expiresAt: z.string(),
+  respondedAt: z.string().nullable(),
+  createdAt: z.string(),
+});
+export type InvitationSummary = z.infer<typeof InvitationSummarySchema>;
+
+export const CreateInvitationResponseSchema = InvitationSummarySchema.extend({
+  inviteToken: z.string(),
+  invitePath: z.string(),
+});
+export type CreateInvitationResponse = z.infer<
+  typeof CreateInvitationResponseSchema
+>;
+
+export const InvitationPreviewSchema = z.object({
+  status: InvitationStatusSchema,
+  expiresAt: z.string(),
+  teamName: z.string().nullable(),
+  leaderName: z.string(),
+  filledSeatCount: z.number().int().nonnegative(),
+  paidSeatCount: z.number().int().nonnegative().nullable(),
+  teamStatus: TeamStatusSchema,
+  event: z.object({
+    id: z.string().uuid(),
+    slug: z.string(),
+    title: z.string(),
+    tier: EventTierSchema,
+    category: EventCategorySchema,
+    registrationType: RegistrationTypeSchema,
+    allowMixedTeams: z.boolean(),
+    venueName: z.string().nullable(),
+    startsAt: z.string().nullable(),
+  }),
+});
+export type InvitationPreview = z.infer<typeof InvitationPreviewSchema>;
+
+export const InvitationActionResponseSchema = z.object({
+  status: InvitationStatusSchema,
+  respondedAt: z.string(),
+  registrationId: z.string().uuid().optional(),
+  teamStatus: TeamStatusSchema.optional(),
+  filledSeatCount: z.number().int().nonnegative().optional(),
+  paidSeatCount: z.number().int().nonnegative().nullable().optional(),
+});
+export type InvitationActionResponse = z.infer<
+  typeof InvitationActionResponseSchema
+>;
 
 export const CreateAccommodationSchema = z.object({
   dates: z.array(z.string().regex(/^\d{4}-\d{2}-\d{2}$/)).min(1).max(10),

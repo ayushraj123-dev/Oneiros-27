@@ -47,12 +47,12 @@ export function EventDetailView({ event }: EventDetailViewProps) {
   return (
     <article className="space-y-8">
       {/* Breadcrumb Navigation */}
-      <nav aria-label="Breadcrumb" className="text-sm text-[#1e2436]/70">
+      <nav aria-label="Breadcrumb" className="text-sm text-cream/80">
         <ol className="flex flex-wrap items-center gap-2">
           <li>
             <Link
               href="/events"
-              className="inline-flex items-center gap-1.5 font-medium text-[#8f391b] transition hover:text-[#b8532a] focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8f391b]"
+              className="inline-flex items-center gap-1.5 font-medium text-ember transition hover:text-cream focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember"
             >
               <svg
                 className="h-4 w-4"
@@ -69,11 +69,11 @@ export function EventDetailView({ event }: EventDetailViewProps) {
               <span>All Events</span>
             </Link>
           </li>
-          <li aria-hidden="true" className="text-[#b8532a]/40">
+          <li aria-hidden="true" className="text-cream/40">
             /
           </li>
           <li
-            className="truncate font-medium text-[#1e2436]"
+            className="truncate font-medium text-cream"
             aria-current="page"
           >
             {event.title}
